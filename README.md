@@ -1,106 +1,53 @@
-# KARTLINE (`kartLine`)
+<div align="center">
 
-Multi-category React e-commerce marketplace storefront featuring live DummyJSON product catalog integration, INR pricing & MRP savings calculation, client-side filtering/sorting, a quick-search command palette, slide-over cart drawer, wishlist, and multi-step checkout persistence.
+# KARTLINE
+
+**Multi-category e-commerce marketplace storefront built with React 19, Vite 6, Tailwind CSS 4, and live DummyJSON catalog normalization.**
+
+[![CI](https://github.com/amansinghbisht-dev/kartLine/actions/workflows/ci.yml/badge.svg)](https://github.com/amansinghbisht-dev/kartLine/actions/workflows/ci.yml)
+[![React 19](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
+[![Vite 6](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)](https://vite.dev/)
+[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![React Router 7](https://img.shields.io/badge/React_Router-7-ca4245?logo=reactrouter&logoColor=white)](https://reactrouter.com/)
+[![Playwright](https://img.shields.io/badge/Playwright-QA-2ead33?logo=playwright&logoColor=white)](https://playwright.dev/)
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Deployment_Pending-131921?style=for-the-badge)](https://github.com/amansinghbisht-dev/kartLine#quick-start)
+
+</div>
 
 ---
 
-## Screenshots
+## Storefront Preview
 
-### Desktop (`1440×900`)
 ![KARTLINE Desktop Storefront](./docs/screenshots/desktop-1440.png)
 
-### Catalog & Filtering (`1440×900`)
-![KARTLINE Catalog View](./docs/screenshots/catalog-1440.png)
+| Catalog & Faceted Filtering | Slide-Over Cart Drawer |
+| :---: | :---: |
+| ![Catalog View](./docs/screenshots/catalog-1440.png) | ![Cart Drawer](./docs/screenshots/cart-drawer.png) |
 
-### Slide-Over Cart Drawer
-![KARTLINE Cart Drawer](./docs/screenshots/cart-drawer.png)
-
-<details>
-<summary>Tablet (768×1024), Mobile (390×844), and Reduced Motion captures</summary>
-
-#### Tablet (`768×1024`)
-![KARTLINE Tablet](./docs/screenshots/tablet-768.png)
-
-#### Mobile (`390×844`)
-![KARTLINE Mobile](./docs/screenshots/mobile-390.png)
-
-#### Reduced Motion (`1440×900`)
-![KARTLINE Reduced Motion](./docs/screenshots/reduced-motion-1440.png)
-
-</details>
+| Tablet (`768×1024`) | Mobile (`390×844`) |
+| :---: | :---: |
+| ![Tablet View](./docs/screenshots/tablet-768.png) | ![Mobile View](./docs/screenshots/mobile-390.png) |
 
 ---
 
-## Tech Stack
+## Highlights & Architecture
 
-- **UI & Routing:** React 19, React DOM 19, React Router DOM 7
-- **Styling & Icons:** Tailwind CSS 4 (`@tailwindcss/vite`), Lucide React
-- **Build Tooling:** Vite 6
-- **Data Layer:** DummyJSON Products API (`src/services/api.js`) with INR normalization & versioned `localStorage` persistence
-- **Verification:** Playwright (`scripts/auto-verify.mjs`) across desktop, tablet, mobile, and reduced-motion viewports
-- **SPA Hosting Rewrites:** `vercel.json` and `public/_redirects`
-
----
-
-## Key Features
-
-- **Multi-Route Storefront:**
-  - `/` (`HomePage`) — Marketplace landing & curated department highlights
-  - `/catalog` (`CatalogPage`) — Department filtering, search query, and sorting via `catalogQuery.js`
-  - `/product/:slug` (`ProductDetailPage`) — Product gallery, specs, stock status, warranty, and reviews
-  - `/wishlist` (`WishlistPage`) — Saved items with quick move-to-cart actions
-  - `/checkout` (`CheckoutPage`) — Persisted shipping, delivery tier, and payment draft state
-  - `*` (`NotFoundPage`) — Graceful fallback route
-- **Interactive Overlays:**
-  - Slide-over `CartDrawer` with live subtotal & quantity controls
-  - Keyboard-accessible `CommandPalette` for instant product lookup
-- **Persistent State (`StoreContext`):** Versioned `localStorage` state for cart, wishlist, recently viewed products, motion preferences, and checkout draft.
+- **URL-Synced Catalog Filtering**: [CatalogPage.jsx](src/pages/CatalogPage.jsx) syncs department, multi-brand, price range, rating, stock, search query (`q`), and sort state directly with `useSearchParams` via [catalogQuery.js](src/lib/catalogQuery.js) for shareable, refresh-safe queries.
+- **INR & MRP Normalization**: [api.js](src/services/api.js) fetches 8 marketplace departments from DummyJSON and normalizes USD pricing, discount percentages, MRP savings, SKUs, shipping copy, and Indian warranty metadata.
+- **Versioned `localStorage` Persistence**: [StoreContext.jsx](src/context/StoreContext.jsx) persists cart, wishlist, recently viewed products, reduced-motion preferences, and multi-step checkout drafts under versioned keys (`kartline_*_v2`).
+- **Accessible Interactive Overlays**: Includes a keyboard-driven [CommandPalette.jsx](src/components/CommandPalette.jsx) (`Esc` close, instant search jump), slide-over [CartDrawer.jsx](src/components/CartDrawer.jsx), and toast notifications.
+- **Multi-Viewport Playwright QA**: [auto-verify.mjs](scripts/auto-verify.mjs) serves `dist/` locally and validates desktop (`1440×900`), tablet (`768×1024`), mobile (`390×844`), and reduced-motion states with zero-overflow and broken-image checks.
+- **CI & SPA Hosting Ready**: Automated GitHub Actions build checks in [ci.yml](.github/workflows/ci.yml) plus `vercel.json` and `public/_redirects` rewrites for React Router deep links.
 
 ---
 
-## Project Structure
-
-```text
-.
-├── docs/
-│   └── screenshots/          # Verified desktop, tablet, mobile, and UI captures
-├── public/
-│   ├── _redirects            # Netlify / Cloudflare Pages SPA fallback
-│   └── favicon.svg
-├── scripts/
-│   └── auto-verify.mjs       # Playwright multi-viewport QA & screenshot capture
-├── src/
-│   ├── components/           # CartDrawer, CommandPalette, Footer, Header, ProductCard
-│   ├── context/              # StoreContext (cart, wishlist, recent, prefs, checkout)
-│   ├── lib/                  # catalogQuery (search, filter, sort, price formatting)
-│   ├── pages/                # Home, Catalog, ProductDetail, Wishlist, Checkout, NotFound
-│   ├── services/             # DummyJSON API adapter & INR product normalizer
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
-├── index.html
-├── package.json
-├── vercel.json               # Vercel SPA rewrite rules
-└── vite.config.js
-```
-
----
-
-## Local Setup & Scripts
+## Quick Start
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server (http://127.0.0.1:5173)
-npm run dev
-
-# Build production bundle
-npm run build
-
-# Preview production build locally
-npm run preview
-
-# Run Playwright verification suite (expects build in dist/)
-npm run verify
+npm install        # Install dependencies
+npm run dev        # Start local dev server at http://127.0.0.1:5173
+npm run build      # Build production bundle to dist/
+npm run preview    # Preview production bundle locally
+npm run verify     # Run Playwright multi-viewport QA against dist/
 ```
