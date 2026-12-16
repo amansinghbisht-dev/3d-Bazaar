@@ -2,7 +2,8 @@
 
 # KARTLINE
 
-**Multi-category e-commerce marketplace storefront built with React 19, Vite 6, Tailwind CSS 4, and live DummyJSON catalog normalization.**
+**A fast, multi-department marketplace storefront built with React 19, Vite 6, and Tailwind CSS 4.**  
+Live catalog normalization, INR/MRP pricing math, URL-synced filtering, and cross-viewport Playwright QA.
 
 [![CI](https://github.com/amansinghbisht-dev/kartLine/actions/workflows/ci.yml/badge.svg)](https://github.com/amansinghbisht-dev/kartLine/actions/workflows/ci.yml)
 [![Deploy to GitHub Pages](https://github.com/amansinghbisht-dev/kartLine/actions/workflows/deploy.yml/badge.svg)](https://github.com/amansinghbisht-dev/kartLine/actions/workflows/deploy.yml)
@@ -18,13 +19,13 @@
 
 ---
 
-## Storefront Preview
+## Visual Preview
 
 ![KARTLINE Desktop Storefront](./docs/screenshots/desktop-1440.png)
 
-| Catalog & Faceted Filtering | Slide-Over Cart Drawer |
+| Catalog & Filtering | Cart Drawer |
 | :---: | :---: |
-| ![Catalog View](./docs/screenshots/catalog-1440.png) | ![Cart Drawer](./docs/screenshots/cart-drawer.png) |
+| ![Catalog & Filtering](./docs/screenshots/catalog-1440.png) | ![Cart Drawer](./docs/screenshots/cart-drawer.png) |
 
 | Tablet (`768×1024`) | Mobile (`390×844`) |
 | :---: | :---: |
@@ -32,23 +33,36 @@
 
 ---
 
-## Highlights & Architecture
+## Why It Stands Out
 
-- **URL-Synced Catalog Filtering**: [CatalogPage.jsx](src/pages/CatalogPage.jsx) syncs department, multi-brand, price range, rating, stock, search query (`q`), and sort state directly with `useSearchParams` via [catalogQuery.js](src/lib/catalogQuery.js) for shareable, refresh-safe queries.
-- **INR & MRP Normalization**: [api.js](src/services/api.js) fetches 8 marketplace departments from DummyJSON and normalizes USD pricing, discount percentages, MRP savings, SKUs, shipping copy, and Indian warranty metadata.
-- **Versioned `localStorage` Persistence**: [StoreContext.jsx](src/context/StoreContext.jsx) persists cart, wishlist, recently viewed products, reduced-motion preferences, and multi-step checkout drafts under versioned keys (`kartline_*_v2`).
-- **Accessible Interactive Overlays**: Includes a keyboard-driven [CommandPalette.jsx](src/components/CommandPalette.jsx) (`Esc` close, instant search jump), slide-over [CartDrawer.jsx](src/components/CartDrawer.jsx), and toast notifications.
-- **Multi-Viewport Playwright QA**: [auto-verify.mjs](scripts/auto-verify.mjs) serves `dist/` locally and validates desktop (`1440×900`), tablet (`768×1024`), mobile (`390×844`), and reduced-motion states with zero-overflow and broken-image checks.
-- **CI, GitHub Pages & SPA Hosting**: Automated build checks ([ci.yml](.github/workflows/ci.yml)), GitHub Pages deployment ([deploy.yml](.github/workflows/deploy.yml)) with `404.html` SPA fallback, plus `vercel.json` and `public/_redirects` rewrites for React Router deep links.
+- **Concurrent DummyJSON Ingestion**: [api.js](src/services/api.js) fetches 8 retail departments in parallel (`Promise.all`) and normalizes raw records with slugged product URLs, SKU fallbacks, stock status, and Indian warranty metadata.
+- **INR / MRP Pricing & Savings Math**: Converts USD prices at `₹84` (with a `₹99` floor), back-calculates MRP from discount percentages, formats currency with `en-IN` grouping, and tracks savings alongside the ₹499 free-shipping threshold.
+- **URL-Synced Search, Filter & Sort**: [catalogQuery.js](src/lib/catalogQuery.js) and [CatalogPage.jsx](src/pages/CatalogPage.jsx) sync department, multi-brand, INR price brackets, minimum rating, stock filter, tokenized search (`q`), and sort state directly to `useSearchParams` with live facet counts (`computeFacetCounts`).
+- **Persistent Cart, Wishlist & Checkout**: [StoreContext.jsx](src/context/StoreContext.jsx) persists cart items (keyed by product + variant), wishlist, recently viewed products, and checkout drafts in versioned `kartline_*_v2` `localStorage` keys with cross-tab `storage` sync.
+- **`Ctrl+K` Quick Lookup**: Global `Ctrl+K` / `Cmd+K` shortcut opens [CommandPalette.jsx](src/components/CommandPalette.jsx) for instant product jumping, `Enter`-to-filter catalog navigation, and `Esc` dismissal.
+- **`prefers-reduced-motion` Support**: Respects OS `@media (prefers-reduced-motion: reduce)` rules in [index.css](src/index.css) and adds a persisted `Reduce motion` footer toggle (`data-reduced-motion`) that disables slide-over drawer transitions.
 
 ---
 
-## Quick Start
+## Architecture & Quick Start
+
+```text
+├── .github/workflows/   # CI build check & GitHub Pages deployment
+├── docs/screenshots/    # Verified desktop, tablet, mobile & drawer captures
+├── public/              # Static assets & SPA redirect rules
+├── scripts/
+│   └── auto-verify.mjs  # Local dist/ server + Playwright multi-viewport QA
+└── src/
+    ├── components/      # Header, Footer, ProductCard, CartDrawer, CommandPalette
+    ├── context/         # StoreContext (catalog fetch, cart/wishlist/prefs persistence)
+    ├── lib/             # catalogQuery.js (INR formatting, filtering, facet counts)
+    ├── pages/           # Home, Catalog, ProductDetail, Wishlist, Checkout, NotFound
+    └── services/        # api.js (DummyJSON client & product normalization)
+```
 
 ```bash
 npm install        # Install dependencies
-npm run dev        # Start local dev server at http://127.0.0.1:5173
+npm run dev        # Start Vite dev server at http://127.0.0.1:5173
 npm run build      # Build production bundle to dist/
-npm run preview    # Preview production bundle locally
-npm run verify     # Run Playwright multi-viewport QA against dist/
+npm run verify     # Run Playwright QA across 1440px, 768px & 390px viewports
 ```
