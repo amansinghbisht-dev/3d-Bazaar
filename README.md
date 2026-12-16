@@ -27,10 +27,6 @@ Live catalog normalization, INR/MRP pricing math, URL-synced filtering, and cros
 | :---: | :---: |
 | ![Catalog & Filtering](./docs/screenshots/catalog-1440.png) | ![Cart Drawer](./docs/screenshots/cart-drawer.png) |
 
-| Tablet (`768×1024`) | Mobile (`390×844`) |
-| :---: | :---: |
-| ![Tablet View](./docs/screenshots/tablet-768.png) | ![Mobile View](./docs/screenshots/mobile-390.png) |
-
 ---
 
 ## Why It Stands Out
