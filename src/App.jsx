@@ -12,6 +12,12 @@ import ProductDetailPage from './pages/ProductDetailPage.jsx';
 import WishlistPage from './pages/WishlistPage.jsx';
 import CheckoutPage from './pages/CheckoutPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
+import ProtectedAdminRoute from './components/admin/ProtectedAdminRoute.jsx';
+import AdminLayout from './components/admin/AdminLayout.jsx';
+import AdminLoginPage from './pages/admin/AdminLoginPage.jsx';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage.jsx';
+import AdminProductsPage from './pages/admin/AdminProductsPage.jsx';
+import AdminReportsPage from './pages/admin/AdminReportsPage.jsx';
 
 function ScrollToTopOnPathChange() {
   const { pathname } = useLocation();
@@ -73,7 +79,22 @@ function StoreShell() {
 export default function App() {
   return (
     <StoreProvider>
-      <StoreShell />
+      <Routes>
+        <Route path="/admin/login" element={<AdminLoginPage />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedAdminRoute>
+              <AdminLayout />
+            </ProtectedAdminRoute>
+          }
+        >
+          <Route index element={<AdminDashboardPage />} />
+          <Route path="products" element={<AdminProductsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
+        </Route>
+        <Route path="*" element={<StoreShell />} />
+      </Routes>
     </StoreProvider>
   );
 }

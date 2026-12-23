@@ -1,5 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchMarketplaceCatalog } from '../services/api.js';
+import {
+  ADMIN_STORAGE_KEYS,
+  createAdminProduct,
+  deleteAdminOrCatalogProduct,
+  getAdminProducts,
+  getDeletedProductIds,
+  getProductOverrides,
+  updateAdminOrCatalogProduct,
+} from '../services/adminStorage.js';
 
 const STORAGE_KEYS = {
   cart: 'kartline_cart_v2',
@@ -44,7 +53,10 @@ const DEFAULT_CHECKOUT_DRAFT = {
 const StoreContext = createContext(null);
 
 export function StoreProvider({ children }) {
-  const [products, setProducts] = useState([]);
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [adminProducts, setAdminProducts] = useState(() => getAdminProducts());
+  const [productOverrides, setProductOverrides] = useState(() => getProductOverrides());
+  const [deletedProductIds, setDeletedProductIds] = useState(() => getDeletedProductIds());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -68,7 +80,7 @@ export function StoreProvider({ children }) {
     setError('');
     try {
       const items = await fetchMarketplaceCatalog(signal);
-      setProducts(items);
+      setCatalogProducts(items);
     } catch (err) {
       if (err.name !== 'AbortError') {
         setError(err.message || 'Unable to load marketplace catalog');
@@ -114,6 +126,9 @@ export function StoreProvider({ children }) {
       if (e.key === STORAGE_KEYS.cart) setCart(readJsonStorage(STORAGE_KEYS.cart, []));
       if (e.key === STORAGE_KEYS.wishlist) setWishlist(readJsonStorage(STORAGE_KEYS.wishlist, []));
       if (e.key === STORAGE_KEYS.prefs) setPrefs(readJsonStorage(STORAGE_KEYS.prefs, { reducedMotion: false }));
+      if (e.key === ADMIN_STORAGE_KEYS.adminProducts) setAdminProducts(getAdminProducts());
+      if (e.key === ADMIN_STORAGE_KEYS.productOverrides) setProductOverrides(getProductOverrides());
+      if (e.key === ADMIN_STORAGE_KEYS.deletedProductIds) setDeletedProductIds(getDeletedProductIds());
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
@@ -136,6 +151,48 @@ export function StoreProvider({ children }) {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToastMsg(''), 3200);
   }, []);
+
+  const products = useMemo(() => {
+    const deletedSet = new Set(deletedProductIds);
+    return [...adminProducts, ...catalogProducts]
+      .filter((p) => !deletedSet.has(p.id))
+      .map((p) => {
+        const override = productOverrides[String(p.id)];
+        return override ? { ...p, ...override } : p;
+      });
+  }, [adminProducts, catalogProducts, deletedProductIds, productOverrides]);
+
+  const addAdminProductItem = useCallback(
+    (input) => {
+      const created = createAdminProduct(input);
+      setAdminProducts(getAdminProducts());
+      showToast(`Added "${created.title}" to catalog`);
+      return created;
+    },
+    [showToast]
+  );
+
+  const updateProductItem = useCallback(
+    (productId, input) => {
+      const existing = products.find((p) => p.id === productId) || {};
+      const updated = updateAdminOrCatalogProduct(productId, input, existing);
+      setAdminProducts(getAdminProducts());
+      setProductOverrides(getProductOverrides());
+      showToast(`Updated "${updated.title}"`);
+      return updated;
+    },
+    [products, showToast]
+  );
+
+  const deleteProductItem = useCallback(
+    (productId, title) => {
+      deleteAdminOrCatalogProduct(productId);
+      setAdminProducts(getAdminProducts());
+      setDeletedProductIds(getDeletedProductIds());
+      showToast(title ? `Removed "${title}" from catalog` : 'Product removed from catalog');
+    },
+    [showToast]
+  );
 
   const addToCart = useCallback(
     (product, quantity = 1, variantLabel = 'Standard Edition', openDrawer = false) => {
@@ -276,6 +333,9 @@ export function StoreProvider({ children }) {
       loading,
       error,
       reloadCatalog: loadCatalog,
+      addAdminProductItem,
+      updateProductItem,
+      deleteProductItem,
       cart,
       cartSummary,
       addToCart,
@@ -309,6 +369,9 @@ export function StoreProvider({ children }) {
       loading,
       error,
       loadCatalog,
+      addAdminProductItem,
+      updateProductItem,
+      deleteProductItem,
       cart,
       cartSummary,
       addToCart,

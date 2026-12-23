@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatPrice } from '../lib/catalogQuery.js';
 import { useStore } from '../context/StoreContext.jsx';
+import { saveStoredOrder } from '../services/adminStorage.js';
 
 const INDIAN_STATES = [
   'Andhra Pradesh',
@@ -61,7 +62,7 @@ function sanitizeIndianMobile(raw) {
 }
 
 export default function CheckoutPage() {
-  const { cart, cartSummary, checkoutDraft, setCheckoutDraft, clearCart } = useStore();
+  const { cart, cartSummary, checkoutDraft, setCheckoutDraft, clearCart, products } = useStore();
   const navigate = useNavigate();
 
   const [step, setStep] = useState(1);
@@ -107,6 +108,38 @@ export default function CheckoutPage() {
 
   const handlePlaceOrder = () => {
     const refId = `KL-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const paymentLabel =
+      PAYMENT_METHODS.find((m) => m.id === checkoutDraft.paymentMethod)?.label ||
+      PAYMENT_METHODS[0].label;
+
+    const orderItems = cart.map((item) => {
+      const catalogItem = products.find((p) => p.id === item.id);
+      return {
+        id: item.id,
+        title: item.title,
+        sku: catalogItem?.sku || `KL-${String(item.id).padStart(4, '0')}`,
+        hsnCode: catalogItem?.hsnCode || '8471',
+        gstRate: catalogItem?.gstRate ?? 18,
+        quantity: item.quantity,
+        unitPrice: item.price,
+        lineTotal: item.price * item.quantity,
+      };
+    });
+
+    saveStoredOrder({
+      orderId: refId,
+      orderDate: new Date().toISOString(),
+      customerName: checkoutDraft.fullName.trim() || 'Customer',
+      customerState: checkoutDraft.state || 'Uttarakhand',
+      customerGstin: '',
+      paymentMethod: checkoutDraft.paymentMethod.toUpperCase(),
+      status: checkoutDraft.paymentMethod === 'cod' ? 'Pending' : 'Paid',
+      isDemo: false,
+      shippingCost,
+      items: orderItems,
+      totalAmount: orderTotal,
+    });
+
     setConfirmedOrder({
       orderId: refId,
       placedAt: new Date().toLocaleDateString('en-IN', {
@@ -124,9 +157,7 @@ export default function CheckoutPage() {
         mobileNormalized: sanitizeIndianMobile(checkoutDraft.phone),
       },
       deliveryLabel: selectedTier.label,
-      paymentLabel:
-        PAYMENT_METHODS.find((m) => m.id === checkoutDraft.paymentMethod)?.label ||
-        PAYMENT_METHODS[0].label,
+      paymentLabel,
     });
     clearCart();
   };
